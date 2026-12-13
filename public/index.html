@@ -73,7 +73,13 @@ input.link{font-size:13px}
     <section class="card">
       <h2>Review the agreement</h2>
       <p>Read the complete agreement, including Exhibit A and the lien notice, before signing.</p>
-      <a class="btn" id="viewPdf" href="#" target="_blank" rel="noopener">Open the agreement (PDF)</a>
+      <iframe id="contractFrame" title="Residential Bathroom Remodeling Agreement" style="width:100%;height:70vh;border:1px solid #d3e1e3;border-radius:10px;background:#fff"></iframe>
+      <p class="muted" style="margin-top:10px">If the agreement does not display on your phone, use the button below to open it in a new tab.</p>
+      <a class="btn alt" id="viewPdf" href="#" target="_blank" rel="noopener">Open the agreement (PDF)</a>
+      <div id="sectionBox" class="hidden" style="margin-top:16px;border-top:1px solid #edf2f3;padding-top:14px">
+        <div id="sectionText" style="font-weight:650;margin-bottom:10px"></div>
+        <button id="goSign" disabled>Sign my section</button>
+      </div>
       <p class="notice">Any legally required contractor identification, signed addenda, permits and insurance must be provided as the agreement requires. This portal does not verify them.</p>
     </section>
 
@@ -233,8 +239,21 @@ function render(s){
     $('paid').disabled = !!s.receipt;
     $('receiptButton').disabled = !!s.receipt || !$('paid').checked;
   }
+  // Load the agreement inside the page (loading it counts as viewing it).
+  if (!$('contractFrame').getAttribute('src')) {
+    $('contractFrame').src = anyUrlFor('/api/agreement');
+  }
+  if (own && !own.signed) {
+    $('sectionBox').classList.remove('hidden');
+    $('sectionText').textContent = 'Your section: ' + (SECTION_TEXT[own.id] || '');
+    $('goSign').disabled = !own.viewed;
+    $('goSign').textContent = own.viewed ? 'Sign my section' : 'Open the agreement first';
+  } else {
+    $('sectionBox').classList.add('hidden');
+  }
+
   if (signcardVisible) {
-    $('signTitle').textContent = 'Sign as ' + own.name;
+    $('signTitle').textContent = 'Sign as ' + own.name + ' - ' + (SECTION_TEXT[own.id] || '');
     // Build the acknowledgment boxes once, so re-rendering does not clear what the signer already ticked.
     if ($('checks').dataset.for !== own.id) {
       $('checks').dataset.for = own.id;
@@ -257,8 +276,17 @@ async function refresh(){
   catch(e){ showError(e.message); $('loading').textContent = 'This signing link is not valid. Use the personal invitation sent to you.'; }
 }
 
-// Opening the agreement is recorded on the server; refresh so the page knows it was viewed.
+// Opening the agreement (in the page or in a new tab) is recorded on the server; refresh so the page knows it was viewed.
 $('viewPdf').addEventListener('click', () => { setTimeout(refresh, 2500); });
+$('contractFrame').addEventListener('load', () => { setTimeout(refresh, 500); });
+$('goSign').addEventListener('click', () => { $('signcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+const SECTION_TEXT = {
+  contractor: 'Contractor acceptance: Section 10 and Exhibit A.',
+  homeowner: 'Homeowner responsibilities: Sections 7–10 and 11–16, and the Notice of Lien Rights.',
+  denzel: 'Payment terms for Denzel and Dallashia Leopaul: Sections 4–6 and 13.',
+  dallashia: 'Payment terms for Denzel and Dallashia Leopaul: Sections 4–6 and 13.'
+};
 $('name').addEventListener('input', updateSubmit);
 $('lienname').addEventListener('input', updateSubmit);
 $('paid').addEventListener('change', () => { $('receiptButton').disabled = !$('paid').checked; });
