@@ -47,6 +47,8 @@ input.link{font-size:13px}
   <section class="card" id="loading">Opening your private signing page...</section>
 
   <div id="portal" class="hidden">
+    <section class="card" id="greeting" style="font-size:18px;font-weight:650"></section>
+
     <section class="card">
       <h2>Signing status</h2>
       <div class="muted">Agreement dated December 13, 2026. Work starts December 14, 2026 at 8:00 a.m. Completion deadline January 11, 2027.</div>
@@ -126,6 +128,17 @@ function render(s){
   $('loading').classList.add('hidden');
   $('portal').classList.remove('hidden');
 
+  const own = s.own;
+  if (s.admin) {
+    $('greeting').textContent = 'Administrator dashboard';
+  } else if (own && !own.signed) {
+    $('greeting').textContent = 'Hello ' + own.name + ', your signature is needed.';
+  } else if (own && own.signed) {
+    $('greeting').textContent = 'Thank you, ' + own.name + '. Your signature is recorded.';
+  } else {
+    $('greeting').textContent = '';
+  }
+
   const count = s.people.filter(p => p.signed).length;
   $('progressText').textContent = count + ' of 4 signatures recorded';
   $('bar').style.width = (count * 25) + '%';
@@ -160,7 +173,6 @@ function render(s){
     });
   }
 
-  const own = s.own;
   const signcardVisible = !!own && !own.signed;
   $('signcard').classList.toggle('hidden', !signcardVisible);
   $('receiptCard').classList.toggle('hidden', !(own && own.id === 'contractor'));
