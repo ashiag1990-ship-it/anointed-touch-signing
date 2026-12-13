@@ -13,7 +13,8 @@ export default async function handler(req, res) {
     for (const s of SIGNERS) records[s.id] = await signedRecord(s.id);
     const bytes = await stampAgreement(records);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="Anointed_Touch_Home_Improvement_LLC_Contract_Updated.pdf"');
+    const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+    res.setHeader('Content-Disposition', disposition + '; filename="Anointed_Touch_Home_Improvement_LLC_Contract_Updated.pdf"');
     res.setHeader('Cache-Control', 'private, no-store');
     res.status(200).send(Buffer.from(bytes));
   } catch (err) {
