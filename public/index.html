@@ -193,6 +193,7 @@ function render(s){
     const row = el('div', null, 'row');
     const left = el('div');
     left.append(el('strong', p.name), el('div', p.role, 'muted'));
+    if (p.signed && p.signedAt) left.append(el('div', 'Signed ' + p.signedAt.replace('T', ' ').slice(0, 16) + ' UTC', 'muted'));
     row.append(left, el('span', p.signed ? 'Signed' : 'Pending', 'pill' + (p.signed ? ' done' : '')));
     $('people').append(row);
   });

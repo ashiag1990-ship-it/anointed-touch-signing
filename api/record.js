@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { SIGNERS, authenticate, readPdf, signedRecord, readJson, sendError, VERSION, EXPECTED_HASH } from '../lib/common.js';
+import { SIGNERS, authenticate, signedRecord, readJson, sendError, VERSION, EXPECTED_HASH } from '../lib/common.js';
+import { stampAgreement } from '../lib/stamp.js';
 
 function wrap(text, max) {
   const out = [];
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
       throw Object.assign(new Error('All four signatures must be recorded first.'), { status: 403 });
     }
 
-    const pdf = await PDFDocument.load(readPdf());
+    const pdf = await PDFDocument.load(await stampAgreement(records));
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
     const ink = rgb(0.09, 0.15, 0.2);
