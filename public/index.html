@@ -118,6 +118,8 @@ input.link{font-size:13px}
     <section class="card" id="admin">
       <h2>Administrator dashboard</h2>
       <p class="muted">Send each link only to its intended recipient. Do not share this dashboard link.</p>
+      <div id="liveStatus" class="pill" style="display:block;margin:10px 0;padding:10px 12px;font-size:14px"></div>
+      <div id="liveBanner" class="hidden" style="margin:10px 0;padding:14px;border-radius:12px;background:#d9f0e6;color:#14583f;font-weight:650"></div>
       <div id="links"></div>
       <div id="adminReceipt"></div>
     </section>
@@ -200,7 +202,7 @@ function buildCalendar() {
   el.innerHTML = html;
 }
 buildCalendar();
-let state = null, justSigned = false;
+let state = null, justSigned = false, adminTimer = null, lastLinksKey = null;
 
 function showError(msg){ $('error').textContent = msg || ''; }
 function el(tag, text, cls){ const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
@@ -289,8 +291,24 @@ function render(s){
   $('recordCard').classList.toggle('hidden', !(s.admin || s.complete));
 
   $('admin').classList.toggle('hidden', !s.admin);
-  $('links').replaceChildren();
   if (s.admin) {
+    const signedTimes = s.people.filter(p => p.signed && p.signedAt).map(p => p.signedAt).sort();
+    const done = s.complete ? (signedTimes[signedTimes.length - 1] || '') : '';
+    $('liveStatus').textContent = 'Live: ' + count + ' of 4 signed' + (s.complete ? ' - all contracts signed' : ' - waiting on ' + s.people.filter(p => !p.signed).map(p => p.name).join(', '));
+    $('liveBanner').classList.toggle('hidden', !s.complete);
+    if (s.complete) {
+      $('liveBanner').replaceChildren(el('div', 'All four contracts have been signed.'), el('div', 'Completed ' + done.replace('T', ' ').slice(0, 16) + ' UTC', 'muted'));
+    }
+    if (!adminTimer) adminTimer = setInterval(refresh, 5000);
+  } else if (adminTimer) {
+    clearInterval(adminTimer); adminTimer = null;
+  }
+  const linksKey = s.admin ? JSON.stringify(s.links) : '';
+  if (linksKey !== lastLinksKey) {
+    lastLinksKey = linksKey;
+    $('links').replaceChildren();
+  }
+  if (s.admin && linksKey === JSON.stringify(s.links) && !$('links').childElementCount) {
     s.links.forEach(l => {
       const label = el('label', l.name);
       const input = el('input', null, 'link');
