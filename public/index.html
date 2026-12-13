@@ -33,6 +33,11 @@ input.link{font-size:13px}
 .notice{border-left:3px solid #3b8b88;padding-left:12px;font-size:14px;color:#33505a}
 .hidden{display:none!important}
 .linkrow{margin:12px 0}
+.red{color:#9b1c1c;background:#fde8e8;border:1px solid #e8a7a7;border-radius:9px;padding:10px 12px;font-weight:600}
+.pill.red{background:#fde8e8;color:#9b1c1c;border:1px solid #e8a7a7}
+#success{text-align:center;padding:28px 18px}
+#success h2{font-size:24px;color:#14583f}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media(max-width:480px){h1{font-size:21px}}
 </style>
 </head>
@@ -44,6 +49,7 @@ input.link{font-size:13px}
 </div></header>
 <main>
   <div id="error" role="alert"></div>
+  <canvas id="confetti"></canvas>
   <section class="card" id="loading">Opening your private signing page...</section>
 
   <div id="portal" class="hidden">
@@ -71,8 +77,15 @@ input.link{font-size:13px}
       <p class="notice">Any legally required contractor identification, signed addenda, permits and insurance must be provided as the agreement requires. This portal does not verify them.</p>
     </section>
 
+    <section class="card hidden" id="success">
+      <h2>Your signature has been accepted.</h2>
+      <p style="font-size:18px">The project will start tomorrow, Monday, at 8:00 a.m.</p>
+    </section>
+
     <section class="card hidden" id="signcard">
       <h2 id="signTitle"></h2>
+      <div id="reviewStatus" class="pill red" style="display:inline-block;margin-bottom:10px">Contract not reviewed</div>
+      <div id="reviewWarning" class="red hidden" role="alert" style="margin-bottom:12px">You must open and review the full agreement above before you can sign. Tap "Open the agreement (PDF)" first.</div>
       <div id="checks"></div>
       <label for="name">Type your full legal name as your electronic signature</label>
       <input type="text" id="name" autocomplete="off" maxlength="100">
@@ -102,7 +115,7 @@ input.link{font-size:13px}
 <script>
 const key = new URLSearchParams(location.search).get('k') || '';
 const $ = id => document.getElementById(id);
-let state = null, opened = false;
+let state = null, justSigned = false;
 
 function showError(msg){ $('error').textContent = msg || ''; }
 function el(tag, text, cls){ const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
@@ -117,10 +130,43 @@ async function api(path, options){
 
 function anyUrlFor(path){ return path + '?k=' + encodeURIComponent(key); }
 
+function isViewed(){ return !!(state && state.own && state.own.viewed); }
+
 function updateSubmit(){
+  const viewed = isViewed();
   const boxes = [...$('checks').querySelectorAll('input')];
   const lienOk = $('lienBox').classList.contains('hidden') || $('lienname').value.trim();
-  $('submit').disabled = !(opened && boxes.length && boxes.every(b => b.checked) && $('name').value.trim() && lienOk);
+  const typedName = $('name').value.trim() !== '';
+  // Typing a name before reviewing the agreement shows a red warning and blocks signing.
+  $('reviewWarning').classList.toggle('hidden', !(typedName && !viewed));
+  $('reviewStatus').textContent = viewed ? 'Contract reviewed' : 'Contract not reviewed';
+  $('reviewStatus').className = 'pill ' + (viewed ? 'done' : 'red');
+  $('submit').disabled = !(viewed && boxes.length && boxes.every(b => b.checked) && typedName && lienOk);
+}
+
+function launchConfetti(){
+  const canvas = $('confetti');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#176a6b','#3b8b88','#f2b233','#e4572e','#7fc8a9','#173344'];
+  const pieces = Array.from({length: 180}, () => ({
+    x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.3,
+    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+    vx: -2 + Math.random() * 4, vy: 2 + Math.random() * 4,
+    rot: Math.random() * Math.PI, vr: -0.2 + Math.random() * 0.4,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const start = performance.now();
+  (function frame(now){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    if (now - start < 4000) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  })(start);
 }
 
 function render(s){
@@ -174,6 +220,11 @@ function render(s){
   }
 
   const signcardVisible = !!own && !own.signed;
+  if (justSigned && own && own.signed) {
+    $('success').classList.remove('hidden');
+    launchConfetti();
+    justSigned = false;
+  }
   $('signcard').classList.toggle('hidden', !signcardVisible);
   $('receiptCard').classList.toggle('hidden', !(own && own.id === 'contractor'));
   if (own && own.id === 'contractor') {
@@ -183,13 +234,17 @@ function render(s){
   }
   if (signcardVisible) {
     $('signTitle').textContent = 'Sign as ' + own.name;
-    $('checks').replaceChildren();
-    own.checks.forEach(text => {
-      const label = el('label', null, 'check');
-      const box = el('input'); box.type = 'checkbox'; box.onchange = updateSubmit;
-      label.append(box, el('span', text));
-      $('checks').append(label);
-    });
+    // Build the acknowledgment boxes once, so re-rendering does not clear what the signer already ticked.
+    if ($('checks').dataset.for !== own.id) {
+      $('checks').dataset.for = own.id;
+      $('checks').replaceChildren();
+      own.checks.forEach(text => {
+        const label = el('label', null, 'check');
+        const box = el('input'); box.type = 'checkbox'; box.onchange = updateSubmit;
+        label.append(box, el('span', text));
+        $('checks').append(label);
+      });
+    }
     $('lienBox').classList.toggle('hidden', own.id !== 'homeowner');
     updateSubmit();
   }
@@ -201,7 +256,8 @@ async function refresh(){
   catch(e){ showError(e.message); $('loading').textContent = 'This signing link is not valid. Use the personal invitation sent to you.'; }
 }
 
-$('viewPdf').addEventListener('click', () => { opened = true; updateSubmit(); });
+// Opening the agreement is recorded on the server; refresh so the page knows it was viewed.
+$('viewPdf').addEventListener('click', () => { setTimeout(refresh, 2500); });
 $('name').addEventListener('input', updateSubmit);
 $('lienname').addEventListener('input', updateSubmit);
 $('paid').addEventListener('change', () => { $('receiptButton').disabled = !$('paid').checked; });
@@ -212,8 +268,9 @@ $('submit').addEventListener('click', async () => {
   const boxes = [...$('checks').querySelectorAll('input')];
   try {
     await api('/api/sign', { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ name: $('name').value.trim(), lien: $('lienname').value.trim(), acks: boxes.map(b => b.checked), reviewed: opened }) });
+      body: JSON.stringify({ name: $('name').value.trim(), lien: $('lienname').value.trim(), acks: boxes.map(b => b.checked), reviewed: isViewed() }) });
     $('name').value = ''; $('lienname').value = '';
+    justSigned = true;
     await refresh();
   } catch(e){ showError(e.message); updateSubmit(); }
 });

@@ -10,7 +10,13 @@ export default async function handler(req, res) {
     }
     const own = SIGNERS.find(s => s.id === role);
     const ownState = own
-      ? { id: own.id, name: own.name, checks: own.checks, signed: people.find(p => p.id === own.id).signed }
+      ? {
+          id: own.id,
+          name: own.name,
+          checks: own.checks,
+          signed: people.find(p => p.id === own.id).signed,
+          viewed: !!(await readJson('viewed/' + own.id + '.json'))
+        }
       : null;
     const canSeeReceipt = role === 'admin' || role === 'contractor';
     const receipt = canSeeReceipt ? await readJson('receipt.json') : null;

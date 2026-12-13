@@ -1,4 +1,4 @@
-import { SIGNERS, authenticate, readPdf, signedRecord, writeJson, validName, sendError, VERSION, EXPECTED_HASH } from '../lib/common.js';
+import { SIGNERS, authenticate, readPdf, readJson, signedRecord, writeJson, validName, sendError, VERSION, EXPECTED_HASH } from '../lib/common.js';
 
 export default async function handler(req, res) {
   try {
@@ -20,6 +20,10 @@ export default async function handler(req, res) {
 
     if (await signedRecord(signer.id)) {
       throw Object.assign(new Error('This party has already signed.'), { status: 409 });
+    }
+
+    if (!(await readJson('viewed/' + signer.id + '.json'))) {
+      throw Object.assign(new Error('Please open and review the agreement before signing.'), { status: 403 });
     }
 
     readPdf(); // confirm the agreement is unchanged before recording a signature
