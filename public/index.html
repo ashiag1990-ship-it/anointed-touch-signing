@@ -62,11 +62,12 @@ input.link{font-size:13px}
 
     <section class="card" style="text-align:left">
       <h2>Payment schedule</h2>
-      <div class="row"><span>First labor installment (Dec. 13, 2026)</span><span><strong>$2,740.00</strong></span></div>
-      <div class="row"><span>Initial materials advance (Dec. 13, 2026)</span><span><strong>$1,800.00</strong></span></div>
-      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong></span></div>
-      <div class="row"><span>Final labor installment (upon completion)</span><span><strong>$2,730.00</strong></span></div>
-      <div class="row"><span>Remaining materials (estimated, as needed)</span><span><strong>$1,700.00</strong></span></div>
+      <div class="row"><span>First labor installment (Dec. 13, 2026)</span><span><strong>$2,740.00</strong> <span id="donePayLabor" class="pill"></span></span></div>
+      <div class="row"><span>Initial materials advance (Dec. 13, 2026)</span><span><strong>$1,800.00</strong> <span id="donePayMaterials" class="pill"></span></span></div>
+      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong> <span class="pill">Upcoming</span></span></div>
+      <div class="row"><span>Final labor installment (upon completion)</span><span><strong>$2,730.00</strong> <span class="pill">Upcoming</span></span></div>
+      <div class="row"><span>Remaining materials (estimated, as needed)</span><span><strong>$1,700.00</strong> <span class="pill">Upcoming</span></span></div>
+      <div class="row" style="font-weight:700"><span>Remaining balance owed</span><span>$7,170.00</span></div>
       <p class="muted" style="margin-top:10px">Denzel and Dallashia Leopaul are responsible for these payments.</p>
     </section>
 
@@ -276,6 +277,10 @@ function render(s){
     $('downloadContract').href = anyUrlFor('/api/agreement') + '&download=1';
     const n = s.people.filter(p => p.signed).length;
     $('doneCount').textContent = n + ' of 4 signatures recorded.';
+    ['donePayLabor', 'donePayMaterials'].forEach(id => {
+      $(id).textContent = s.receipt ? '✓ Paid' : 'Awaiting confirmation';
+      $(id).className = 'pill ' + (s.receipt ? 'done' : '');
+    });
     if (justSigned) { launchConfetti(); justSigned = false; }
   }
   $('signcard').classList.toggle('hidden', !signcardVisible);
