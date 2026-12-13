@@ -72,6 +72,13 @@ input.link{font-size:13px}
       <div id="people"></div>
     </section>
 
+    <section class="card">
+      <h2>Initial payment - $4,540.00</h2>
+      <div class="row"><span>Labor installment (to start work)</span><span><strong>$2,740.00</strong> <span id="payLabor" class="pill"></span></span></div>
+      <div class="row"><span>Materials advance</span><span><strong>$1,800.00</strong> <span id="payMaterials" class="pill"></span></span></div>
+      <p class="muted" id="payNote" style="margin-top:10px"></p>
+    </section>
+
     <section class="card" id="admin">
       <h2>Administrator dashboard</h2>
       <p class="muted">Send each link only to its intended recipient. Do not share this dashboard link.</p>
@@ -249,6 +256,16 @@ function render(s){
     $('paid').disabled = !!s.receipt;
     $('receiptButton').disabled = !!s.receipt || !$('paid').checked;
   }
+  // Initial payment status: shown as paid only after the contractor confirms actual receipt.
+  const paid = !!s.receipt;
+  ['payLabor', 'payMaterials'].forEach(id => {
+    $(id).textContent = paid ? 'Paid' : 'Awaiting confirmation';
+    $(id).className = 'pill ' + (paid ? 'done' : '');
+  });
+  $('payNote').textContent = paid
+    ? 'Receipt of the $4,540.00 initial payment was confirmed by the contractor on ' + new Date(s.receipt.at).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'long', timeStyle: 'short' }) + '.'
+    : 'The contractor has not yet confirmed receipt of the $4,540.00 initial payment.';
+
   // Load the agreement inside the page (loading it counts as viewing it).
   if (!$('contractFrame').getAttribute('src')) {
     $('contractFrame').src = anyUrlFor('/api/agreement');

@@ -18,8 +18,8 @@ export default async function handler(req, res) {
           viewed: !!(await readJson('viewed/' + own.id + '.json'))
         }
       : null;
-    const canSeeReceipt = role === 'admin' || role === 'contractor';
-    const receipt = canSeeReceipt ? await readJson('receipt.json') : null;
+    // The payment receipt is not sensitive: every party can see whether the initial payment is confirmed.
+    const receipt = await readJson('receipt.json');
     const links = role === 'admin'
       ? SIGNERS.map(s => ({ name: s.name, url: baseUrl(req) + '/?k=' + cfg.tokens[s.id] }))
       : [];
