@@ -1,0 +1,10 @@
+{
+  "name": "anointed-touch-signing",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0",
+    "pdf-lib": "^1.17.1"
+  }
+}
