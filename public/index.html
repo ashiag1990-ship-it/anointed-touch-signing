@@ -182,10 +182,17 @@ const RECEIPTS = [
 function applyReceipts() {
   const pills = [['payLabor', RECEIPTS[0].no], ['donePayLabor', RECEIPTS[0].no], ['payMaterials', RECEIPTS[1].no], ['donePayMaterials', RECEIPTS[1].no]];
   pills.forEach(([id, no]) => { $(id).textContent = '✓ Paid · No. ' + no; $(id).className = 'pill done'; });
-  const html = RECEIPTS.map(r => '<div class="row"><span>Receipt No. ' + r.no + ' · ' + r.date + '<br><span class="muted">' + r.item + ' — ' + r.balance + '</span></span><span><strong>' + r.amount + '</strong></span></div>').join('');
+  if (applyReceipts.built) return; // build the receipt images once so refreshes do not reload them
+  applyReceipts.built = true;
+  const html = RECEIPTS.map(r => {
+    const base = anyUrlFor('/api/receipt-image') + '&no=' + r.no;
+    return '<div class="row" style="display:block"><div><strong>Receipt No. ' + r.no + ' · ' + r.date + '</strong><br>' + r.item + ' — ' + r.amount + '</div>'
+      + '<div class="muted" style="margin:2px 0 8px">' + r.balance + '</div>'
+      + '<img alt="Receipt No. ' + r.no + '" src="' + base + '" style="width:100%;border-radius:10px;border:1px solid #d3e1e3">'
+      + '<a class="btn alt" style="margin-top:8px" href="' + base + '&download=1">Download receipt No. ' + r.no + '</a></div>';
+  }).join('');
   ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html; });
 }
-applyReceipts();
 
 function buildCalendar() {
   const el = $('calendar');
@@ -273,6 +280,7 @@ function launchConfetti(){
 
 function render(s){
   state = s;
+  applyReceipts();
   $('loading').classList.add('hidden');
   $('portal').classList.remove('hidden');
 
