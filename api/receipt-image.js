@@ -6,6 +6,7 @@ import { authenticate, sendError } from '../lib/common.js';
 const RECEIPTS = {
   '451250': 'receipts/451250.jpg',
   '451251': 'receipts/451251.jpg',
+  'HD-15913': 'receipts/HD-15913.jpg',
 };
 
 export default async function handler(req, res) {

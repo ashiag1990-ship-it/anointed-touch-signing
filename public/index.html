@@ -177,7 +177,8 @@ const $ = id => document.getElementById(id);
 // Receipts from the contractor's receipt book for the initial payment.
 const RECEIPTS = [
   { no: '451250', date: 'Dec. 13, 2026', amount: '$2,740.00', item: 'Labor installment', balance: 'Balance due after this receipt: $5,470.00' },
-  { no: '451251', date: 'Dec. 16, 2026', amount: '$1,800.00', item: 'Materials advance', balance: 'Paid in full for materials advance' }
+  { no: '451251', date: 'Dec. 16, 2026', amount: '$1,800.00', item: 'Materials advance', balance: 'Paid in full for materials advance' },
+  { no: 'HD-15913', date: 'Dec. 17, 2026', amount: '$457.83', item: 'Home Depot materials (store 0376, transaction 15913)', balance: 'Subtotal $416.21 + sales tax $41.52' }
 ];
 function applyReceipts() {
   const pills = [['payLabor', RECEIPTS[0].no], ['donePayLabor', RECEIPTS[0].no], ['payMaterials', RECEIPTS[1].no], ['donePayMaterials', RECEIPTS[1].no]];
