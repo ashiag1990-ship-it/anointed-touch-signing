@@ -72,10 +72,10 @@ input.link{font-size:13px}
       <h2>Payment schedule</h2>
       <div class="row"><span>First labor installment (Dec. 13, 2026)</span><span><strong>$2,740.00</strong> <span id="donePayLabor" class="pill"></span></span></div>
       <div class="row"><span>Initial materials advance (Dec. 16, 2026)</span><span><strong>$1,800.00</strong> <span id="donePayMaterials" class="pill"></span></span></div>
-      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong> <span class="pill">Upcoming</span></span></div>
+      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong> <span class="pill">$740.00 paid Dec. 18 · $2,000.00 due Dec. 23</span></span></div>
       <div class="row"><span>Final labor installment (upon completion)</span><span><strong>$2,730.00</strong> <span class="pill">Upcoming</span></span></div>
-      <div class="row"><span>Remaining materials (estimated, as needed)</span><span><strong>$1,700.00</strong> <span class="pill">Upcoming</span></span></div>
-      <div class="row" style="font-weight:700"><span>Remaining balance owed</span><span>$7,170.00</span></div>
+      <div class="row"><span>Remaining materials</span><span><strong>$1,700.00</strong> <span class="pill done">✓ Paid Dec. 18</span></span></div>
+      <div class="row" style="font-weight:700"><span>Remaining balance owed</span><span>$4,730.00</span></div>
       <div id="receiptsDone" style="margin-top:10px"></div>
       <p class="muted" style="margin-top:10px">Denzel and Dallashia Leopaul are responsible for these payments.</p>
     </section>
@@ -109,11 +109,11 @@ input.link{font-size:13px}
     </section>
 
     <section class="card">
-      <h2>Remaining balance owed - $7,170.00</h2>
-      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong></span></div>
+      <h2>Remaining balance owed - $4,730.00</h2>
+      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong> <span class="pill">$740.00 paid Dec. 18 · $2,000.00 due Dec. 23</span></span></div>
       <div class="row"><span>Final labor installment (due on completion)</span><span><strong>$2,730.00</strong></span></div>
-      <div class="row"><span>Remaining materials (estimated, funded as needed)</span><span><strong>$1,700.00</strong></span></div>
-      <div class="row" style="font-weight:700"><span>Total remaining balance</span><span>$7,170.00</span></div>
+      <div class="row"><span>Remaining materials</span><span><strong>$1,700.00</strong> <span class="pill done">✓ Paid Dec. 18</span></span></div>
+      <div class="row" style="font-weight:700"><span>Total remaining balance</span><span>$4,730.00</span></div>
       <p class="muted" style="margin-top:10px">Payable by Denzel and Dallashia Leopaul. Amounts are estimates for the materials, and any extra cost needs written approval under Section 6.</p>
     </section>
 
@@ -183,11 +183,12 @@ const RECEIPTS = [
 // Payments sent to the contractor by transfer. Transfer reference numbers are left out of the page.
 const TRANSFERS = [
   { date: 'Dec. 13, 2026', method: 'Ria money transfer', amount: '$2,500.00', note: '$16.00 transfer fee paid by sender' },
+  { date: 'Dec. 13, 2026', method: 'Cash App', amount: '$2,040.00', note: 'Sent to Dallas George Jr. through a family member' },
   { date: 'Dec. 18, 2026', method: 'Ria money transfer', amount: '$2,440.00', note: '$1,700.00 materials and $740.00 labor; $16.00 transfer fee paid by sender' }
 ];
 // Payments planned but not yet received.
 const SCHEDULED = [
-  { date: 'Wed., Dec. 23, 2026', amount: '$2,000.00', note: 'Planned payment; not yet received' }
+  { date: 'Wed., Dec. 23, 2026', amount: '$2,000.00', note: 'Rest of the second labor installment ($2,740 less $740 paid Dec. 18)' }
 ];
 function applyReceipts() {
   const pills = [['payLabor', RECEIPTS[0].no], ['donePayLabor', RECEIPTS[0].no], ['payMaterials', RECEIPTS[1].no], ['donePayMaterials', RECEIPTS[1].no]];
