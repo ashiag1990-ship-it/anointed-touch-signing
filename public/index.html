@@ -180,6 +180,12 @@ const RECEIPTS = [
   { no: '451251', date: 'Dec. 16, 2026', amount: '$1,800.00', item: 'Materials advance', balance: 'Paid in full for materials advance' },
   { no: 'HD-15913', date: 'Dec. 17, 2026', amount: '$457.83', item: 'Home Depot materials (store 0376, transaction 15913)', balance: 'Subtotal $416.21 + sales tax $41.52' }
 ];
+// Payments sent to the contractor by transfer. Transfer reference numbers are left out of the page.
+const TRANSFERS = [
+  { date: 'Dec. 13, 2026', method: 'Ria money transfer', amount: '$2,500.00', note: 'Sent by Dallashia Analie George; $16.00 transfer fee paid by sender' },
+  { date: 'Date to confirm', method: 'Cash App', amount: '$2,040.00', note: 'Cash App payment' },
+  { date: 'Dec. 18, 2026', method: 'Ria money transfer', amount: '$2,440.00', note: 'Sent by Dallashia Analie George; $16.00 transfer fee paid by sender' }
+];
 function applyReceipts() {
   const pills = [['payLabor', RECEIPTS[0].no], ['donePayLabor', RECEIPTS[0].no], ['payMaterials', RECEIPTS[1].no], ['donePayMaterials', RECEIPTS[1].no]];
   pills.forEach(([id, no]) => { $(id).textContent = '✓ Paid · No. ' + no; $(id).className = 'pill done'; });
@@ -192,7 +198,11 @@ function applyReceipts() {
       + '<img alt="Receipt No. ' + r.no + '" src="' + base + '" style="width:100%;border-radius:10px;border:1px solid #d3e1e3">'
       + '<a class="btn alt" style="margin-top:8px" href="' + base + '&download=1">Download receipt No. ' + r.no + '</a></div>';
   }).join('');
-  ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html; });
+  const transferTotal = TRANSFERS.reduce((sum, t) => sum + Number(t.amount.replace(/[$,]/g, '')), 0);
+  const transferHtml = '<h2 style="font-size:16px;margin:16px 0 4px">Transfers received</h2>'
+    + TRANSFERS.map(t => '<div class="row" style="display:block"><div><strong>' + t.amount + '</strong> · ' + t.method + '</div><div class="muted">' + t.date + ' — ' + t.note + '</div></div>').join('')
+    + '<div class="row" style="font-weight:700"><span>Total transfers received</span><span>$' + transferTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</span></div>';
+  ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml; });
 }
 
 function buildCalendar() {
