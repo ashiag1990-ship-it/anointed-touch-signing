@@ -186,6 +186,10 @@ const TRANSFERS = [
   { date: 'Date to confirm', method: 'Cash App', amount: '$2,040.00', note: 'Cash App payment' },
   { date: 'Dec. 18, 2026', method: 'Ria money transfer', amount: '$2,440.00', note: 'Sent by Dallashia Analie George; $16.00 transfer fee paid by sender' }
 ];
+// Payments planned but not yet received.
+const SCHEDULED = [
+  { date: 'Wed., Dec. 23, 2026', amount: '$2,000.00', note: 'Planned payment; not yet received' }
+];
 function applyReceipts() {
   const pills = [['payLabor', RECEIPTS[0].no], ['donePayLabor', RECEIPTS[0].no], ['payMaterials', RECEIPTS[1].no], ['donePayMaterials', RECEIPTS[1].no]];
   pills.forEach(([id, no]) => { $(id).textContent = '✓ Paid · No. ' + no; $(id).className = 'pill done'; });
@@ -201,7 +205,9 @@ function applyReceipts() {
   const transferTotal = TRANSFERS.reduce((sum, t) => sum + Number(t.amount.replace(/[$,]/g, '')), 0);
   const transferHtml = '<h2 style="font-size:16px;margin:16px 0 4px">Transfers received</h2>'
     + TRANSFERS.map(t => '<div class="row" style="display:block"><div><strong>' + t.amount + '</strong> · ' + t.method + '</div><div class="muted">' + t.date + ' — ' + t.note + '</div></div>').join('')
-    + '<div class="row" style="font-weight:700"><span>Total transfers received</span><span>$' + transferTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</span></div>';
+    + '<div class="row" style="font-weight:700"><span>Total transfers received</span><span>$' + transferTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</span></div>'
+    + '<h2 style="font-size:16px;margin:16px 0 4px">Scheduled payments</h2>'
+    + SCHEDULED.map(t => '<div class="row" style="display:block"><div><strong>' + t.amount + '</strong> <span class="pill">Scheduled</span></div><div class="muted">' + t.date + ' — ' + t.note + '</div></div>').join('');
   ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml; });
 }
 
