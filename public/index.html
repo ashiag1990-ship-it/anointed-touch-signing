@@ -42,6 +42,7 @@ input.link{font-size:13px}
 .cal-d.work{background:#d9f0e6;color:#14583f}
 .cal-d.off{background:#e6e9eb;color:#6b7780}
 .cal-d.maybe{background:#dbe9f7;color:#1d4f86}
+.cal-d.done{background:#14583f;color:#fff}
 .cal-d small{display:block;font-size:10px;line-height:1.1;margin-top:2px}
 #success{text-align:center;padding:28px 18px}
 #success h2{font-size:24px;color:#14583f}
@@ -205,9 +206,7 @@ function applyReceipts() {
   const transferTotal = TRANSFERS.reduce((sum, t) => sum + Number(t.amount.replace(/[$,]/g, '')), 0);
   const transferHtml = '<h2 style="font-size:16px;margin:16px 0 4px">Transfers received</h2>'
     + TRANSFERS.map(t => '<div class="row" style="display:block"><div><strong>' + t.amount + '</strong> · ' + t.method + '</div><div class="muted">' + t.date + ' — ' + t.note + '</div></div>').join('')
-    + '<div class="row" style="font-weight:700"><span>Total transfers received</span><span>$' + transferTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</span></div>'
-    + '<h2 style="font-size:16px;margin:16px 0 4px">Scheduled payments</h2>'
-    + SCHEDULED.map(t => '<div class="row" style="display:block"><div><strong>' + t.amount + '</strong> <span class="pill">Scheduled</span></div><div class="muted">' + t.date + ' — ' + t.note + '</div></div>').join('');
+    + '<div class="row" style="font-weight:700"><span>Total transfers received</span><span>$' + transferTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</span></div>';
   ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml; });
 }
 
@@ -216,6 +215,7 @@ function buildCalendar() {
   if (!el) return;
   const work = new Set(['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-21','2026-12-22','2026-12-23','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08']);
   const maybe = new Set(['2027-01-11']);
+  const completed = new Set(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17']);
   const offDays = {'2026-12-18': 'Day off', '2026-12-24': 'Holiday', '2026-12-25': 'Holiday'};
   const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   let html = '';
@@ -229,7 +229,8 @@ function buildCalendar() {
       const key = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
       const dow = new Date(y, m, d).getDay();
       let cls = 'cal-d', tag = '';
-      if (work.has(key)) cls += ' work';
+      if (completed.has(key)) { cls += ' done'; tag = '✓ Completed'; }
+      else if (work.has(key)) cls += ' work';
       else if (maybe.has(key)) { cls += ' maybe'; tag = 'If needed'; }
       else if (offDays[key]) { cls += ' off'; tag = offDays[key]; }
       else if (dow === 0 || dow === 6) { cls += ' off'; tag = 'Weekend'; }
