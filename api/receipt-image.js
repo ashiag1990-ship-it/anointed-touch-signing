@@ -8,6 +8,7 @@ const RECEIPTS = {
   '451251': 'receipts/451251.jpg',
   'HD-15913': 'receipts/HD-15913.jpg',
   '451252': 'receipts/451252.jpg',
+  'HD-10179': 'receipts/HD-10179.jpg',
   'LOWE-376540000': 'receipts/LOWE-376540000.png',
   'LOWE-278909250': 'receipts/LOWE-278909250.png',
 };

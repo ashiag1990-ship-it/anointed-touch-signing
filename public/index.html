@@ -180,6 +180,7 @@ const RECEIPTS = [
   { no: '451250', date: 'Dec. 13, 2026', amount: '$2,740.00', item: 'Labor installment', balance: 'Balance due after this receipt: $5,470.00' },
   { no: '451251', date: 'Dec. 16, 2026', amount: '$1,800.00', item: 'Materials advance', balance: 'Paid in full for materials advance' },
   { no: 'HD-15913', date: 'Dec. 17, 2026', amount: '$457.83', item: 'Home Depot materials (store 0376, transaction 15913)', balance: 'Subtotal $416.21 + sales tax $41.52' },
+  { no: 'HD-10179', date: 'Dec. 15, 2026', amount: '$428.30', item: 'Home Depot materials (store 0376, transaction 10179)', balance: 'Subtotal $389.35 + sales tax $38.94' },
   { no: '451252', date: 'Dec. 18, 2026', amount: '$2,440.00', item: 'Labor $740.00 and materials $1,700.00 (cash)', balance: 'Balance due after this receipt: $4,730.00' },
   { no: 'LOWE-376540000', date: 'Dec. 18, 2026', amount: '$1,155.38', item: "Lowe's materials (invoice 83481, store 0618)", balance: 'Subtotal $1,059.98 + tax $95.40' },
   { no: 'LOWE-278909250', date: 'Dec. 18, 2026', amount: '$203.55', item: "Lowe's materials (store 3726)", balance: 'Subtotal $186.58 + tax $16.97' }
@@ -193,6 +194,7 @@ const TRANSFERS = [
 // Materials funds: the two materials payments in the contract, and the purchases made with them.
 const MATERIAL_FUNDS = 3500.00; // $1,800.00 advance (Dec. 16) + $1,700.00 (Dec. 18)
 const MATERIAL_PURCHASES = [
+  { store: "Home Depot, store 0376 (Dec. 15)", amount: 428.30 },
   { store: "Home Depot, store 0376 (Dec. 17)", amount: 457.83 },
   { store: "Lowe's, invoice 83481, store 0618 (Dec. 18)", amount: 1155.38 },
   { store: "Lowe's, store 3726 (Dec. 18)", amount: 203.55 }
