@@ -179,13 +179,23 @@ const $ = id => document.getElementById(id);
 const RECEIPTS = [
   { no: '451250', date: 'Dec. 13, 2026', amount: '$2,740.00', item: 'Labor installment', balance: 'Balance due after this receipt: $5,470.00' },
   { no: '451251', date: 'Dec. 16, 2026', amount: '$1,800.00', item: 'Materials advance', balance: 'Paid in full for materials advance' },
-  { no: 'HD-15913', date: 'Dec. 17, 2026', amount: '$457.83', item: 'Home Depot materials (store 0376, transaction 15913)', balance: 'Subtotal $416.21 + sales tax $41.52' }
+  { no: 'HD-15913', date: 'Dec. 17, 2026', amount: '$457.83', item: 'Home Depot materials (store 0376, transaction 15913)', balance: 'Subtotal $416.21 + sales tax $41.52' },
+  { no: '451252', date: 'Dec. 18, 2026', amount: '$2,440.00', item: 'Labor $740.00 and materials $1,700.00 (cash)', balance: 'Balance due after this receipt: $4,730.00' },
+  { no: 'LOWE-376540000', date: 'Dec. 18, 2026', amount: '$1,155.38', item: "Lowe's materials (invoice 83481, store 0618)", balance: 'Subtotal $1,059.98 + tax $95.40' },
+  { no: 'LOWE-278909250', date: 'Dec. 18, 2026', amount: '$203.55', item: "Lowe's materials (store 3726)", balance: 'Subtotal $186.58 + tax $16.97' }
 ];
 // Payments sent to the contractor by transfer. Transfer reference numbers are left out of the page.
 const TRANSFERS = [
   { date: 'Dec. 13, 2026', method: 'Ria money transfer', amount: '$2,500.00', note: '$16.00 transfer fee paid by sender' },
   { date: 'Dec. 13, 2026', method: 'Cash App', amount: '$2,040.00', note: 'Sent to Dallas George Jr. through a family member' },
   { date: 'Dec. 18, 2026', method: 'Ria money transfer', amount: '$2,440.00', note: '$1,700.00 materials and $740.00 labor; $16.00 transfer fee paid by sender' }
+];
+// Materials funds: the two materials payments in the contract, and the purchases made with them.
+const MATERIAL_FUNDS = 3500.00; // $1,800.00 advance (Dec. 16) + $1,700.00 (Dec. 18)
+const MATERIAL_PURCHASES = [
+  { store: "Home Depot, store 0376 (Dec. 17)", amount: 457.83 },
+  { store: "Lowe's, invoice 83481, store 0618 (Dec. 18)", amount: 1155.38 },
+  { store: "Lowe's, store 3726 (Dec. 18)", amount: 203.55 }
 ];
 // Payments planned but not yet received.
 const SCHEDULED = [
@@ -207,7 +217,14 @@ function applyReceipts() {
   const transferHtml = '<h2 style="font-size:16px;margin:16px 0 4px">Transfers received</h2>'
     + TRANSFERS.map(t => '<div class="row" style="display:block"><div><strong>' + t.amount + '</strong> · ' + t.method + '</div><div class="muted">' + t.date + ' — ' + t.note + '</div></div>').join('')
     + '<div class="row" style="font-weight:700"><span>Total transfers received</span><span>$' + transferTotal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</span></div>';
-  ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml; });
+  const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const used = MATERIAL_PURCHASES.reduce((sum, p) => sum + p.amount, 0);
+  const materialHtml = '<h2 style="font-size:16px;margin:16px 0 4px">Materials funds</h2>'
+    + '<div class="row"><span>Materials funds received</span><span><strong>' + money(MATERIAL_FUNDS) + '</strong></span></div>'
+    + MATERIAL_PURCHASES.map(p => '<div class="row"><span>' + p.store + '</span><span>- ' + money(p.amount) + '</span></div>').join('')
+    + '<div class="row" style="font-weight:700"><span>Total used on materials</span><span>- ' + money(used) + '</span></div>'
+    + '<div class="row" style="font-weight:700"><span>Materials funds remaining</span><span>' + money(MATERIAL_FUNDS - used) + '</span></div>';
+  ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml + materialHtml; });
 }
 
 function buildCalendar() {
