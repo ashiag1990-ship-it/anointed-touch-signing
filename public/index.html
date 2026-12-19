@@ -181,6 +181,9 @@ const RECEIPTS = [
   { no: '451251', date: 'Dec. 16, 2026', amount: '$1,800.00', item: 'Materials advance', balance: 'Paid in full for materials advance' },
   { no: 'HD-15913', date: 'Dec. 17, 2026', amount: '$457.83', item: 'Home Depot materials (store 0376, transaction 15913)', balance: 'Subtotal $416.21 + sales tax $41.52' },
   { no: 'HD-10179', date: 'Dec. 15, 2026', amount: '$428.30', item: 'Home Depot materials (store 0376, transaction 10179)', balance: 'Subtotal $389.35 + sales tax $38.94' },
+  { no: 'HO-12361386', date: 'Dec. 19, 2026', amount: '$1,117.32', item: 'Home Outlet materials (IN# 12361386): vanity and faucets', balance: 'Subtotal $1,025.07 + tax $92.25' },
+  { no: 'HO-12361425', date: 'Dec. 19, 2026', amount: '$164.55', item: 'Home Outlet materials (IN# 12361425): vinyl tile', balance: 'Subtotal $150.96 + tax $13.59' },
+  { no: 'HD-77558', date: 'Dec. 19, 2026', amount: '$247.41', item: 'Home Depot materials (store 0360, transaction 77558)', balance: 'Subtotal $226.98 + sales tax $20.43' },
   { no: '451252', date: 'Dec. 18, 2026', amount: '$2,440.00', item: 'Labor $740.00 and materials $1,700.00 (cash)', balance: 'Balance due after this receipt: $4,730.00' },
   { no: 'LOWE-376540000', date: 'Dec. 18, 2026', amount: '$1,155.38', item: "Lowe's materials (invoice 83481, store 0618)", balance: 'Subtotal $1,059.98 + tax $95.40' },
   { no: 'LOWE-278909250', date: 'Dec. 18, 2026', amount: '$203.55', item: "Lowe's materials (store 3726)", balance: 'Subtotal $186.58 + tax $16.97' }
@@ -197,7 +200,10 @@ const MATERIAL_PURCHASES = [
   { store: "Home Depot, store 0376 (Dec. 15)", amount: 428.30 },
   { store: "Home Depot, store 0376 (Dec. 17)", amount: 457.83 },
   { store: "Lowe's, invoice 83481, store 0618 (Dec. 18)", amount: 1155.38 },
-  { store: "Lowe's, store 3726 (Dec. 18)", amount: 203.55 }
+  { store: "Lowe's, store 3726 (Dec. 18)", amount: 203.55 },
+  { store: "Home Outlet, IN# 12361386 (Dec. 19)", amount: 1117.32 },
+  { store: "Home Outlet, IN# 12361425 (Dec. 19)", amount: 164.55 },
+  { store: "Home Depot, store 0360 (Dec. 19)", amount: 247.41 }
 ];
 // Payments planned but not yet received.
 const SCHEDULED = [
@@ -225,7 +231,9 @@ function applyReceipts() {
     + '<div class="row"><span>Materials funds received</span><span><strong>' + money(MATERIAL_FUNDS) + '</strong></span></div>'
     + MATERIAL_PURCHASES.map(p => '<div class="row"><span>' + p.store + '</span><span>- ' + money(p.amount) + '</span></div>').join('')
     + '<div class="row" style="font-weight:700"><span>Total used on materials</span><span>- ' + money(used) + '</span></div>'
-    + '<div class="row" style="font-weight:700"><span>Materials funds remaining</span><span>' + money(MATERIAL_FUNDS - used) + '</span></div>';
+    + (MATERIAL_FUNDS - used >= 0
+      ? '<div class="row" style="font-weight:700"><span>Materials funds remaining</span><span>' + money(MATERIAL_FUNDS - used) + '</span></div>'
+      : '<div class="row" style="font-weight:700;color:#b42318"><span>Materials over funds by</span><span>' + money(used - MATERIAL_FUNDS) + '</span></div>');
   ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml + materialHtml; });
 }
 
