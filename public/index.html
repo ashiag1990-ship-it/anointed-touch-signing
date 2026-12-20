@@ -74,9 +74,8 @@ input.link{font-size:13px}
       <div class="row"><span>First labor installment (Dec. 13, 2026)</span><span><strong>$2,740.00</strong> <span id="donePayLabor" class="pill"></span></span></div>
       <div class="row"><span>Initial materials advance (Dec. 16, 2026)</span><span><strong>$1,800.00</strong> <span id="donePayMaterials" class="pill"></span></span></div>
       <div class="row"><span>Remaining materials</span><span><strong>$1,700.00</strong> <span class="pill done">✓ Paid Dec. 18</span></span></div>
-      <div class="row"><span>Second labor installment ($2,740.00 total)</span><span style="text-align:right"><strong style="color:#b42318">$2,000.00 remaining</strong><br><span class="pill done">$740.00 paid Dec. 18</span> <span class="pill">$2,000.00 due Dec. 23</span></span></div>
-      <div class="row"><span>Final labor installment (upon completion)</span><span><strong>$2,730.00</strong> <span class="pill">Upcoming</span></span></div>
-      <div class="row" style="font-weight:700"><span>Remaining balance owed</span><span style="color:#b42318">$4,730.00</span></div>
+      <div class="row"><span>Second labor installment ($2,740.00 total)</span><span><strong>$740.00 paid</strong> <span class="pill done">✓ Paid Dec. 18</span></span></div>
+      <div id="planDone"></div>
       <div id="receiptsDone" style="margin-top:10px"></div>
       <p class="muted" style="margin-top:10px">Denzel and Dallashia Leopaul are responsible for these payments.</p>
     </section>
@@ -110,11 +109,8 @@ input.link{font-size:13px}
     </section>
 
     <section class="card">
-      <h2 style="color:#b42318">Remaining balance owed - $4,730.00</h2>
-      <div class="row"><span>Second labor installment (contractor gives 3–4 days' notice)</span><span><strong>$2,740.00</strong> <span class="pill">$740.00 paid Dec. 18 · $2,000.00 due Dec. 23</span></span></div>
-      <div class="row"><span>Final labor installment (due on completion)</span><span><strong>$2,730.00</strong></span></div>
-      <div class="row"><span>Remaining materials</span><span><strong>$1,700.00</strong> <span class="pill done">✓ Paid Dec. 18</span></span></div>
-      <div class="row" style="font-weight:700"><span>Total remaining balance</span><span style="color:#b42318">$4,730.00</span></div>
+      <h2 style="color:#b42318">Remaining payment plan</h2>
+      <div id="planPortal"></div>
       <p class="muted" style="margin-top:10px">Payable by Denzel and Dallashia Leopaul. Amounts are estimates for the materials, and any extra cost needs written approval under Section 6.</p>
     </section>
 
@@ -201,7 +197,7 @@ const MATERIAL_PURCHASES = [
   { store: "Home Depot, store 0376 (Dec. 17)", amount: 457.83 },
   { store: "Lowe's, invoice 83481, store 0618 (Dec. 18)", amount: 1155.38 },
   { store: "Lowe's, store 3726 (Dec. 18)", amount: 203.55 },
-  { store: "Home Outlet, IN# 12361386 (Dec. 19)", amount: 1117.32 },
+  { store: "Home Outlet, IN# 12361386 (Dec. 19)", amount: 1117.30 },
   { store: "Home Outlet, IN# 12361425 (Dec. 19)", amount: 164.55 },
   { store: "Home Depot, store 0360 (Dec. 19)", amount: 247.41 }
 ];
@@ -209,6 +205,26 @@ const MATERIAL_PURCHASES = [
 const SCHEDULED = [
   { date: 'Wed., Dec. 23, 2026', amount: '$2,000.00', note: 'Rest of the second labor installment ($2,740 less $740 paid Dec. 18)' }
 ];
+// Remaining payment plan agreed for the rest of the project.
+const PAYMENT_PLAN = [
+  { date: 'Wed., Dec. 23, 2026', items: [['Second labor installment (balance)', 2000.00], ['Materials over funds (paid Dec. 19)', 274.32], ['Electrical wiring', 60.00]] },
+  { date: 'Wed., Jan. 13, 2027', items: [['Half of final labor installment', 1364.00], ['Remaining materials ($1,000 budget less $580 cabinet)', 420.00]] },
+  { date: 'Wed., Jan. 20, 2027', items: [['Remaining final labor installment', 1364.00]] }
+];
+const TANGELA_ITEMS = 'Tangela Bellard is responsible for the wall cabinet ($580.00) and the 48-inch vanity mirror (price to be confirmed).';
+function paymentPlanHtml() {
+  const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let total = 0;
+  const rows = PAYMENT_PLAN.map(step => {
+    const subtotal = step.items.reduce((sum, i) => sum + i[1], 0);
+    total += subtotal;
+    return '<div class="row" style="display:block"><div><strong>' + step.date + '</strong> <span class="pill">' + money(subtotal) + '</span></div>'
+      + step.items.map(i => '<div class="muted">' + i[0] + ': ' + money(i[1]) + '</div>').join('') + '</div>';
+  }).join('');
+  return rows
+    + '<div class="row" style="font-weight:700;color:#b42318"><span>Total remaining balance</span><span>' + money(total) + '</span></div>'
+    + '<p class="muted" style="margin-top:8px">' + TANGELA_ITEMS + '</p>';
+}
 function applyReceipts() {
   const pills = [['payLabor', RECEIPTS[0].no], ['donePayLabor', RECEIPTS[0].no], ['payMaterials', RECEIPTS[1].no], ['donePayMaterials', RECEIPTS[1].no]];
   pills.forEach(([id, no]) => { $(id).textContent = '✓ Paid · No. ' + no; $(id).className = 'pill done'; });
@@ -235,6 +251,8 @@ function applyReceipts() {
       ? '<div class="row" style="font-weight:700"><span>Materials funds remaining</span><span>' + money(MATERIAL_FUNDS - used) + '</span></div>'
       : '<div class="row" style="font-weight:700;color:#b42318"><span>Materials over funds by</span><span>' + money(used - MATERIAL_FUNDS) + '</span></div>');
   ['receiptsPortal', 'receiptsDone'].forEach(id => { $(id).innerHTML = '<h2 style="font-size:16px;margin:0 0 4px">Receipts on file</h2>' + html + transferHtml + materialHtml; });
+  $('planPortal').innerHTML = paymentPlanHtml();
+  $('planDone').innerHTML = paymentPlanHtml();
 }
 
 function buildCalendar() {
