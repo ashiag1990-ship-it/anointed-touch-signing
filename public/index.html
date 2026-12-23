@@ -225,7 +225,9 @@ function paymentPlanHtml() {
     return '<div class="row" style="display:block"><div><strong>' + step.date + '</strong> ' + pill + '</div>'
       + step.items.map(i => '<div class="muted">' + i[0] + ': ' + money(i[1]) + '</div>').join('') + '</div>';
   }).join('');
+  const paidTotal = TRANSFERS.reduce((sum, t) => sum + Number(t.amount.replace(/[$,]/g, '')), 0);
   return rows
+    + '<div class="row" style="font-weight:700;color:#14583f"><span>Already paid</span><span>' + money(paidTotal) + '</span></div>'
     + '<div class="row" style="font-weight:700;color:#b42318"><span>Total remaining balance</span><span>' + money(remaining) + '</span></div>'
     + '<p class="muted" style="margin-top:8px">' + TANGELA_ITEMS + '</p>';
 }
@@ -264,7 +266,7 @@ function buildCalendar() {
   if (!el) return;
   const work = new Set(['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-21','2026-12-22','2026-12-23','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08']);
   const maybe = new Set(['2027-01-11']);
-  const completed = new Set(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17']);
+  const completed = new Set(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-21', '2026-12-22', '2026-12-23']);
   const offDays = {'2026-12-18': 'Day off', '2026-12-24': 'Holiday', '2026-12-25': 'Holiday'};
   const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   let html = '';
